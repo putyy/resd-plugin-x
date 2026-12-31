@@ -1,0 +1,54 @@
+{
+  "observations": [
+    {
+      "stage": "response",
+      "request": {
+        "method": "GET",
+        "url": "https://x.com/example/status/101",
+        "host": "x.com",
+        "path": "/example/status/101",
+        "headers": {}
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": [
+            "text/html; charset=utf-8"
+          ]
+        },
+        "contentType": "text/html; charset=utf-8",
+        "body": "<!DOCTYPE html><html><body><script type=\"application/json\">[{\"kind\":1,\"result\":{\"value\":{\"data\":{\"tweet\":{\"__typename\":\"Tweet\",\"rest_id\":\"999\",\"details\":{\"full_text\":\"无关数据\"},\"media_entities2\":[{\"id_str\":\"999\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/999/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}]</script>\n<script type=\"application/json\" data-graphql-request-stream=\"\">[{\"kind\":0,\"requestId\":1}]</script>\n<script type=\"application/json\" data-graphql-request-stream>[{\"kind\":1,\"result\":{\"value\":{\"data\":{\"threaded_conversation_with_injections_v2\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"101\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"101\",\"details\":{\"full_text\":\"示例详情 https://t.co/example\"},\"media_entities2\":[{\"id_str\":\"201\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"application/x-mpegURL\",\"url\":\"https://video.twimg.com/amplify_video/201/pl/example.m3u8\"},{\"content_type\":\"video/mp4\",\"bitrate\":632000,\"url\":\"https://video.twimg.com/amplify_video/201/vid/avc1/320x568/example.mp4\"},{\"content_type\":\"video/mp4\",\"bitrate\":14976000,\"url\":\"https://video.twimg.com/amplify_video/201/vid/avc1/2160x3840/example.mp4\"}]}}],\"legacy\":{\"entities\":{\"media\":[{\"expanded_url\":\"https://x.com/example/status/101/video/1\"}]}},\"core\":{\"user_results\":{\"result\":{\"core\":{\"name\":\"Example\",\"screen_name\":\"example\"}}}}}}}}}]}]}}}}}]</script></body></html>"
+      }
+    },
+    {
+      "stage": "response",
+      "request": {
+        "method": "GET",
+        "url": "https://x.com/example",
+        "host": "x.com",
+        "path": "/example",
+        "headers": {}
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": [
+            "text/html; charset=utf-8"
+          ]
+        },
+        "contentType": "text/html; charset=utf-8",
+        "body": "<!DOCTYPE html><html><body><script type=\"application/json\" data-graphql-request-stream=\"\">[{\"kind\":1,\"result\":{\"value\":{\"data\":{\"user_result_by_screen_name\":{\"result\":{\"profile_user_originals_timeline\":{\"timeline\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"102\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"102\",\"details\":{\"full_text\":\"示例作者的第一条帖子\"},\"media_entities2\":[{\"id_str\":\"202\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/202/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}]}]}}}}}}}}]</script>\n<script type=\"application/json\" data-graphql-request-stream>[{\"kind\":1,\"result\":{\"value\":{\"data\":{\"user_result_by_screen_name\":{\"result\":{\"profile_user_originals_timeline\":{\"timeline\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"103\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"103\",\"details\":{\"full_text\":\"示例作者的第二条帖子\"},\"media_entities2\":[{\"id_str\":\"203\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/203/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}]}]}}}}}}}}]</script></body></html>"
+      }
+    }
+  ],
+  "expected": {
+    "resourceCount": 3,
+    "resourceUrls": [
+      "https://video.twimg.com/amplify_video/201/vid/avc1/320x568/example.mp4",
+      "https://video.twimg.com/amplify_video/201/vid/avc1/2160x3840/example.mp4",
+      "https://video.twimg.com/amplify_video/202/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/203/vid/avc1/720x1280/example.mp4"
+    ],
+    "decision": "continue"
+  }
+}

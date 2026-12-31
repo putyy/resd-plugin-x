@@ -3,8 +3,9 @@ function stringValue(value) {
 }
 
 function numberValue(value) {
+  if (typeof value !== "number" && typeof value !== "string") return 0;
   var parsed = Number(value);
-  return isFinite(parsed) && parsed > 0 ? parsed : 0;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
 }
 
 function firstHeader(headers, name) {
@@ -45,6 +46,33 @@ function parsePayload(body) {
   }
 }
 
+function pagePayload(html, path) {
+  // Profiles have a single dynamic path segment. Ignore unrelated X documents.
+  var route = stringValue(path).split("?")[0].replace(/\/$/, "");
+  if (route && !/^\/[a-z0-9_]{1,32}(?:\/(?:media|with_replies|likes|highlights))?$/i.test(route) &&
+      !/^\/(?:[a-z0-9_]{1,32}|i\/web)\/status\/\d+(?:\/(?:video|photo)\/\d+)?$/i.test(route) &&
+      !/^\/i\/lists\/\d+$/.test(route)) return null;
+  if (html.indexOf("data-graphql-request-stream") < 0) return null;
+
+  // A page can stream multiple batches. Only read JSON results, never execute page scripts.
+  var scripts = /<script\b([^>]*\sdata-graphql-request-stream(?:[\s=][^>]*)?)>([\s\S]*?)<\/script\s*>/gi;
+  var payloads = [];
+  var match;
+  var batches = 0;
+  while (batches++ < 128 && (match = scripts.exec(html))) {
+    if (!/\stype\s*=\s*["']application\/json["']/i.test(match[1])) continue;
+    var batch = parsePayload(match[2]);
+    if (!Array.isArray(batch)) continue;
+    for (var index = 0; index < batch.length && index < 500; index++) {
+      var result = batch[index] && batch[index].result;
+      var data = result && result.value && result.value.data;
+      if (data && typeof data === "object") payloads.push(data);
+      if (payloads.length >= 500) return payloads;
+    }
+  }
+  return payloads.length ? payloads : null;
+}
+
 function tweetId(tweet) {
   var legacy = tweet && tweet.legacy || {};
   var value = stringValue(tweet && tweet.rest_id) || stringValue(legacy.id_str) || stringValue(tweet && tweet.id_str);
@@ -54,9 +82,10 @@ function tweetId(tweet) {
 function tweetMedia(tweet) {
   var legacy = tweet && tweet.legacy || {};
   var sources = [
+    tweet && tweet.media_entities2,
     legacy.extended_entities && legacy.extended_entities.media,
-    legacy.entities && legacy.entities.media,
-    tweet && tweet.extended_entities && tweet.extended_entities.media
+    tweet && tweet.extended_entities && tweet.extended_entities.media,
+    legacy.entities && legacy.entities.media
   ];
   var result = [];
   var seen = Object.create(null);
@@ -65,7 +94,9 @@ function tweetMedia(tweet) {
     if (!Array.isArray(media)) continue;
     for (var mediaIndex = 0; mediaIndex < media.length; mediaIndex++) {
       var item = media[mediaIndex];
-      if (!item || typeof item !== "object") continue;
+      // X also returns link-only placeholders in legacy.entities.media.
+      var variants = item && item.video_info && item.video_info.variants;
+      if (!Array.isArray(variants) || !variants.length) continue;
       var id = stringValue(item.id_str) || stringValue(item.media_key) || "index:" + mediaIndex;
       if (seen[id]) continue;
       seen[id] = true;
@@ -77,19 +108,10 @@ function tweetMedia(tweet) {
 
 function collectTweets(payload) {
   var result = [];
-  var seen = Object.create(null);
   var visited = 0;
 
   function visit(value, depth) {
-    if (!value || typeof value !== "object" || depth > 20 || visited++ >= 60000 || result.length >= 250) return;
-
-    if (!Array.isArray(value)) {
-      var id = tweetId(value);
-      if (id && tweetMedia(value).length && !seen[id]) {
-        seen[id] = true;
-        result.push(value);
-      }
-    }
+    if (!value || typeof value !== "object" || depth > 32 || visited++ >= 60000 || result.length >= 250) return;
 
     if (Array.isArray(value)) {
       for (var arrayIndex = 0; arrayIndex < value.length && arrayIndex < 500; arrayIndex++) {
@@ -97,6 +119,10 @@ function collectTweets(payload) {
       }
       return;
     }
+
+    // Different timeline entries can carry different media for the same tweet.
+    // Deduplicate by resource group only after extracting playable tracks.
+    if (tweetId(value) && tweetMedia(value).length) result.push(value);
 
     var keys = Object.keys(value);
     for (var keyIndex = 0; keyIndex < keys.length; keyIndex++) {
@@ -139,7 +165,7 @@ function tweetText(tweet) {
   var article = tweet && tweet.article && tweet.article.article_results && tweet.article.article_results.result;
   var legacy = tweet && tweet.legacy || {};
   var text = stringValue(note && note.text) || stringValue(article && article.title) ||
-    stringValue(legacy.full_text) || stringValue(legacy.text);
+    stringValue(tweet && tweet.details && tweet.details.full_text) || stringValue(legacy.full_text) || stringValue(legacy.text);
   return decodeText(text).replace(/\s*https:\/\/t\.co\/[A-Za-z0-9]+\s*$/i, "").trim();
 }
 
@@ -186,6 +212,7 @@ function variantTracks(media, headers) {
   var variants = Array.isArray(videoInfo.variants) ? videoInfo.variants : [];
   var tracks = [];
   var seenURLs = Object.create(null);
+  var trackCounts = Object.create(null);
 
   for (var index = 0; index < variants.length && tracks.length < 20; index++) {
     var variant = variants[index] || {};
@@ -203,8 +230,11 @@ function variantTracks(media, headers) {
     }
     var quality = resolution.height ? String(resolution.height) + "p" :
       (bitrate ? String(Math.round(bitrate / 1000)) + " kbps" : "MP4");
+    var trackID = trackIdentifier(resolution, bitrate, index);
+    var count = (trackCounts[trackID] || 0) + 1;
+    trackCounts[trackID] = count;
     tracks.push({
-      id: trackIdentifier(resolution, bitrate, index),
+      id: count === 1 ? trackID : trackID + "-" + count,
       role: "video",
       executor: "http-file",
       url: rawURL,
@@ -321,7 +351,10 @@ function onObservation(observation) {
   }
   if (response.statusCode !== 200 || !response.body || response.truncated) return {decision: "continue"};
 
-  var payload = parsePayload(response.body);
+  var contentType = stringValue(response.contentType).split(";")[0].trim().toLowerCase();
+  var payload = contentType === "text/html"
+    ? pagePayload(response.body, (observation.request || {}).path)
+    : parsePayload(response.body);
   if (!payload) return {decision: "continue"};
   var extracted = resourcesFromPayload(payload, observation);
   var diagnostics = extracted.skipped

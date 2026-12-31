@@ -6,7 +6,7 @@
 
 ## 功能
 
-- 支持首页、关注、用户主页、列表、搜索结果和推文详情页。
+- 支持首页推荐、关注、用户主页、列表、搜索结果和推文详情页。列表首屏和滚动加载时都能识别视频。
 - 识别普通视频、动态 GIF、单条推文中的多个视频，以及引用和转推中的视频。
 - 支持选择下载画质、预览、下载、打开和复制。
 
@@ -30,6 +30,8 @@
 ```bash
 go run main.go plugin lint ./plugins/resd-plugin-x
 go run main.go plugin replay ./plugins/resd-plugin-x ./plugins/resd-plugin-x/fixtures/timeline.json
+go run main.go plugin replay ./plugins/resd-plugin-x ./plugins/resd-plugin-x/fixtures/timeline-v2.json
+go run main.go plugin replay ./plugins/resd-plugin-x ./plugins/resd-plugin-x/fixtures/embedded-tweets.json
 go run main.go plugin replay ./plugins/resd-plugin-x ./plugins/resd-plugin-x/fixtures/tweet-detail.json
 go run main.go plugin replay ./plugins/resd-plugin-x ./plugins/resd-plugin-x/fixtures/m4s-fragment.json
 go run main.go plugin pack ./plugins/resd-plugin-x

@@ -1,0 +1,77 @@
+{
+  "observations": [
+    {
+      "stage": "response",
+      "request": {
+        "method": "POST",
+        "url": "https://api.x.com/graphql/example/HomeTimeline",
+        "host": "api.x.com",
+        "path": "/graphql/example/HomeTimeline",
+        "headers": {}
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "contentType": "application/json",
+        "body": "{\"data\":{\"home\":{\"home_timeline_urt\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"104\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"104\",\"details\":{\"full_text\":\"同一条帖子中的两个视频\"},\"media_entities2\":[{\"id_str\":\"204\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/204/vid/avc1/720x1280/example.mp4\"},{\"content_type\":\"video/mp4\",\"bitrate\":2176100,\"url\":\"https://video.twimg.com/amplify_video/204/vid/avc1/720x1280/alternate.mp4\"}]}},{\"id_str\":\"205\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/205/vid/avc1/720x1280/example.mp4\"}]}}]}}}}},{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"105\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"105\",\"details\":{\"full_text\":\"重复出现的帖子\"},\"media_entities2\":[{\"id_str\":\"206\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/206/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}]}]}}}}"
+      }
+    },
+    {
+      "stage": "response",
+      "request": {
+        "method": "POST",
+        "url": "https://api.x.com/graphql/example/HomeTimeline",
+        "host": "api.x.com",
+        "path": "/graphql/example/HomeTimeline",
+        "headers": {}
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "contentType": "application/json",
+        "body": "{\"data\":{\"home\":{\"home_timeline_urt\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"result\":{\"rest_id\":\"109\",\"details\":{\"full_text\":\"首页下一页\"},\"media_entities2\":[{\"id_str\":\"209\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":950000,\"url\":\"https://video.twimg.com/amplify_video/209/vid/avc1/480x852/next.mp4\"}]}}]}}}}}]}]}}}}"
+      }
+    },
+    {
+      "stage": "response",
+      "request": {
+        "method": "GET",
+        "url": "https://api.x.com/graphql/example/UserOriginalsTimeline",
+        "host": "api.x.com",
+        "path": "/graphql/example/UserOriginalsTimeline",
+        "headers": {}
+      },
+      "response": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "contentType": "application/json",
+        "body": "{\"data\":{\"user_result_by_screen_name\":{\"result\":{\"profile_user_originals_timeline\":{\"timeline\":{\"instructions\":[{\"entries\":[{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"105\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"105\",\"details\":{\"full_text\":\"重复出现的帖子\"},\"media_entities2\":[{\"id_str\":\"206\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/206/vid/avc1/720x1280/example.mp4\"}]}}]}}}}},{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"106\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"106\",\"details\":{\"full_text\":\"引用示例\"},\"media_entities2\":[],\"quoted_tweet_results\":{\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"107\",\"details\":{\"full_text\":\"引用视频\"},\"media_entities2\":[{\"id_str\":\"207\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/207/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}}},{\"content\":{\"itemContent\":{\"tweet_results\":{\"rest_id\":\"108\",\"result\":{\"__typename\":\"Tweet\",\"rest_id\":\"108\",\"legacy\":{\"full_text\":\"旧版视频\",\"extended_entities\":{\"media\":[{\"id_str\":\"208\",\"type\":\"video\",\"video_info\":{\"variants\":[{\"content_type\":\"video/mp4\",\"bitrate\":2176000,\"url\":\"https://video.twimg.com/amplify_video/208/vid/avc1/720x1280/example.mp4\"}]}}]}}}}}}}]}]}}}}}}"
+      }
+    }
+  ],
+  "expected": {
+    "resourceCount": 6,
+    "resourceUrls": [
+      "https://video.twimg.com/amplify_video/204/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/204/vid/avc1/720x1280/alternate.mp4",
+      "https://video.twimg.com/amplify_video/205/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/206/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/207/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/208/vid/avc1/720x1280/example.mp4",
+      "https://video.twimg.com/amplify_video/209/vid/avc1/480x852/next.mp4"
+    ],
+    "decision": "continue"
+  }
+}
